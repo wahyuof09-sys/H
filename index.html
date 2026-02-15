@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Vall Store · game shop</title>
+  <!-- Google Fonts: Poppins modern -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      width: 100%;
+      max-width: 100%;
+      position: relative;
+    }
+
+    body {
+      background-color: #fafafa;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Blocked/Hapus Message */
+    .blocked-message {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #ff6b6b 0%, #ff4757 100%);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+    
+    .blocked-card {
+      background: white;
+      max-width: 400px;
+      width: 100%;
+      border-radius: 40px;
+      padding: 40px 30px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    
+    .blocked-card i {
+      font-size: 5rem;
+      color: #ff4757;
+      margin-bottom: 20px;
+    }
+    
+    .blocked-card h2 {
+      font-size: 2rem;
+      color: #0b1e33;
+      margin-bottom: 15px;
+    }
+    
+    .blocked-card p {
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 25px;
+    }
+    
+    .blocked-card button {
+      background: #ff4757;
+      color: white;
+      border: none;
+      border-radius: 40px;
+      padding: 15px 30px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ----- LOADING SCREEN ----- */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #ffffff 0%, #f2f7ff 100%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease, visibility 0.6s;
+      opacity: 1;
+      visibility: visible;
+    }
+    .loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loading-card {
+      max-width: 90%;
+      width: 400px;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(10px);
+      border-radius: 60px;
+      padding: 30px 20px;
+      box-shadow: 0 30px 60px rgba(43,127,255,0.2);
+      border: 2px solid rgba(255,255,255,0.5);
+      text-align: center;
+    }
+
+    .loading-title {
+      font-size: clamp(1.5rem, 6vw, 2.2rem);
+      font-weight: 700;
+      color: #0b1e33;
+      margin-bottom: 15px;
+      letter-spacing: -0.5px;
+    }
+    .loading-title span {
+      color: #2b7fff;
+    }
+
+    .loading-animation {
+      margin: 20px 0;
+      position: relative;
+    }
+
+    .loading-bar-container {
+      width: 100%;
+      height: 20px;
+      background: #e4ecf7;
+      border-radius: 60px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+    }
+
+    .loading-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2b7fff, #6ca5ff);
+      border-radius: 60px;
+      transition: width 0.3s ease-out;
+      box-shadow: 0 0 15px #2b7fff;
+    }
+
+    .loading-text {
+      font-size: clamp(1rem, 4vw, 1.6rem);
+      font-weight: 600;
+      color: #0a2540;
+      min-height: 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .loading-text i {
+      color: #2b7fff;
+      font-size: clamp(1.2rem, 5vw, 2rem);
+    }
+
+    .loading-percent {
+      font-size: clamp(1.2rem, 5vw, 2rem);
+      font-weight: 700;
+      background: #0b1e33;
+      color: white;
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 60px;
+      margin-top: 10px;
+    }
+
+    .dot-flash {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2b7fff;
+      margin: 0 2px;
+      animation: flash 1s infinite alternate;
+    }
+
+    @keyframes flash {
+      0% { opacity: 0.2; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* konten utama */
+    .app {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 15px;
+      flex: 1;
+    }
+
+    /* ----- HEADER & HAMBURGER ----- */
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 0;
+      width: 100%;
+    }
+
+    .menu-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #0a2540;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: clamp(1.2rem, 4vw, 1.8rem);
+      letter-spacing: -0.5px;
+      color: #0b1e33;
+      white-space: nowrap;
+    }
+    .logo span {
+      color: #2b7fff;
+    }
+
+    .header-right {
+      width: 40px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    #loginIndicator {
+      font-size: 0.9rem;
+      background: #eef4ff;
+      padding: 6px 10px;
+      border-radius: 40px;
+      color: #0b1e33;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #loginIndicator i {
+      color: #2b7fff;
+      font-size: 1rem;
+    }
+
+    /* ----- SIDEBAR ----- */
+    .sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.2);
+      backdrop-filter: blur(3px);
+      z-index: 998;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease;
+    }
+    .sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      width: 260px;
+      max-width: 85%;
+      height: 100%;
+      background: white;
+      box-shadow: 4px 0 30px rgba(0,0,0,0.1);
+      z-index: 999;
+      transition: left 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+      padding: 20px 0 0 0;
+      border-top-right-radius: 24px;
+      border-bottom-right-radius: 24px;
+      overflow-y: auto;
+    }
+    .sidebar.open {
+      left: 0;
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 15px 20px 15px;
+      border-bottom: 1px solid #eee;
+    }
+    .sidebar-header h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #0b1e33;
+    }
+    .close-sidebar {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #555;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Profile info di sidebar */
+    .sidebar-profile {
+      padding: 15px;
+      text-align: center;
+      border-bottom: 2px dashed #ccc;
+      margin-bottom: 10px;
+    }
+    
+    .sidebar-profile .profile-icon {
+      font-size: 3rem;
+      color: #2b7fff;
+      margin-bottom: 8px;
+    }
+    
+    .sidebar-profile .profile-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #0b1e33;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    
+    .sidebar-profile .profile-email {
+      font-size: 0.8rem;
+      color: #666;
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+    
+    .sidebar-profile .profile-divider {
+      margin: 10px 0;
+      color: #2b7fff;
+      font-weight: 600;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+    }
+    
+    .sidebar-profile .profile-badge {
+      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+      color: #0b1e33;
+      padding: 4px 8px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      display: inline-block;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 5px 10px;
+    }
+    .sidebar-menu li {
+      margin-bottom: 5px;
+    }
+    .sidebar-menu li a {
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #222;
+      display: block;
+      padding: 10px 15px;
+      border-radius: 12px;
+      transition: background 0.2s, color 0.2s;
+      cursor: pointer;
+    }
+    .sidebar-menu li a i {
+      width: 24px;
+      margin-right: 8px;
+    }
+
+    .dev-badge {
+      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+      color: #0b1e33;
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 40px;
+      margin-left: 6px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    /* ----- HOME PROFILE ----- */
+    .home-profile {
+      background: white;
+      border-radius: 30px;
+      padding: 20px;
+      margin: 15px 0;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+      border: 1px solid #f0f3f8;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+    }
+    .profile-image {
+      flex-shrink: 0;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #2b7fff;
+      box-shadow: 0 10px 20px -5px rgba(43,127,255,0.3);
+      background: #eef4ff;
+    }
+    .profile-desc {
+      flex: 1;
+      min-width: 200px;
+    }
+    .profile-desc h3 {
+      font-size: clamp(1.3rem, 5vw, 1.9rem);
+      font-weight: 700;
+      color: #0b1e33;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+    .profile-desc p {
+      font-size: clamp(0.9rem, 3vw, 1.2rem);
+      color: #2d3a4f;
+      font-weight: 400;
+      background: #eef4ff;
+      padding: 12px 15px;
+      border-radius: 30px;
+      display: inline-block;
+      width: 100%;
+    }
+
+    /* ----- SEARCH BAR ----- */
+    .search-container {
+      margin: 15px 0 25px 0;
+      width: 100%;
+    }
+    .search-wrapper {
+      display: flex;
+      align-items: center;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 60px;
+      padding: 4px 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+      transition: box-shadow 0.2s;
+      width: 100%;
+    }
+    .search-wrapper:focus-within {
+      box-shadow: 0 4px 18px rgba(43, 127, 255, 0.15);
+      border-color: #2b7fff;
+    }
+    .search-wrapper i {
+      color: #8899aa;
+      font-size: 1.1rem;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    .search-wrapper input {
+      width: 100%;
+      padding: 12px 0;
+      border: none;
+      outline: none;
+      font-size: 0.95rem;
+      font-weight: 400;
+      background: transparent;
+    }
+
+    /* ===== PERBAIKAN BAGIAN FOTO ===== */
+    /* Product Grid */
+    .section-title {
+      font-size: clamp(1.3rem, 5vw, 1.8rem);
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #0b1e33;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    
+    .btn-add-product {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 40px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-add-product:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+    
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+      width: 100%;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 24px;
+      padding: 0 0 20px 0;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+      transition: all 0.3s ease;
+      border: 1px solid #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(43,127,255,0.2);
+    }
+    
+    .product-card.dev-mode {
+      border: 2px solid #fda085;
+    }
+    
+    /* Image styling - FIXED untuk semua device */
+    .product-image-container {
+      width: 100%;
+      height: 180px;
+      overflow: hidden;
+      display: block;
+      border-radius: 24px 24px 0 0;
+    }
+    
+    .product-image-container.hidden {
+      display: none;
+    }
+    
+    .product-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+    
+    .product-card:hover .product-image {
+      transform: scale(1.1);
+    }
+
+    .product-content {
+      padding: 20px 20px 0 20px;
+    }
+    
+    .product-name {
+      font-weight: 700;
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .product-desc {
+      color: #64748b;
+      font-weight: 400;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .product-price {
+      font-weight: 700;
+      font-size: 1.6rem;
+      color: #2b7fff;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+    }
+    .product-price::before {
+      content: 'Rp';
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #764ba2;
+      margin-right: 2px;
+    }
+
+    .btn-order {
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      color: white;
+      border: none;
+      border-radius: 40px;
+      padding: 12px 0;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: calc(100% - 40px);
+      margin: 0 20px 15px 20px;
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-order:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
+    }
+    .btn-order:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      opacity: 0.5;
+      box-shadow: none;
+    }
+    
+    .product-actions {
+      display: flex;
+      gap: 10px;
+      padding: 0 20px 20px 20px;
+    }
+    
+    .btn-edit-product, .btn-delete-product {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.3s;
+    }
+    
+    .btn-edit-product {
+      background: #f6d365;
+      color: #0b1e33;
+    }
+    
+    .btn-delete-product {
+      background: #ff6b6b;
+      color: white;
+    }
+    
+    .btn-edit-product:hover, .btn-delete-product:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+
+    /* Dev Panel - Enhanced */
+    .dev-panel {
+      background: white;
+      border-radius: 30px;
+      padding: 25px;
+      margin: 30px 0;
+      border: 2px solid #fda085;
+      box-shadow: 0 15px 30px rgba(253, 160, 133, 0.2);
+      width: 100%;
+    }
+    
+    .dev-panel h3 {
+      font-size: 1.6rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .dev-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .dev-tab {
+      padding: 10px 20px;
+      background: #f0f4fa;
+      border: none;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.95rem;
+    }
+    
+    .dev-tab.active {
+      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+      color: white;
+    }
+    
+    .dev-tab:hover {
+      transform: translateY(-2px);
+    }
+    
+    .dev-content {
+      display: none;
+    }
+    
+    .dev-content.active {
+      display: block;
+    }
+    
+    .user-item {
+      background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid #ffe4cc;
+    }
+    
+    .user-info {
+      flex: 1;
+    }
+    
+    .user-info strong {
+      font-size: 1rem;
+      color: #0b1e33;
+    }
+    
+    .user-info small {
+      color: #666;
+      font-size: 0.85rem;
+      display: block;
+    }
+    
+    .user-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    
+    .btn-block, .btn-unblock, .btn-delete-user {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .btn-block {
+      background: #ffa502;
+      color: white;
+    }
+    
+    .btn-unblock {
+      background: #2b7fff;
+      color: white;
+    }
+    
+    .btn-delete-user {
+      background: #ff6b6b;
+      color: white;
+    }
+    
+    .btn-block:hover, .btn-unblock:hover, .btn-delete-user:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .blocked-badge {
+      background: #ff6b6b;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      margin-left: 8px;
+    }
+
+    /* Image Preview */
+    .image-preview {
+      width: 100%;
+      height: 150px;
+      border-radius: 16px;
+      margin-top: 10px;
+      object-fit: cover;
+      border: 2px dashed #2b7fff;
+      display: none;
+    }
+    
+    .image-preview.show {
+      display: block;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      padding: 15px;
+    }
+    .modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      background: white;
+      max-width: 450px;
+      width: 100%;
+      border-radius: 30px;
+      padding: 30px 25px;
+      box-shadow: 0 40px 60px rgba(0,0,0,0.3);
+      transform: scale(0.95) translateY(20px);
+      transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-overlay.show .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-card h2 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #0b1e33;
+      border-left: 5px solid #2b7fff;
+      padding-left: 12px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      background: #f0f4fa;
+      padding: 4px;
+      border-radius: 60px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: transparent;
+      border-radius: 60px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+    }
+    .auth-tab.active {
+      background: #2b7fff;
+      color: white;
+      box-shadow: 0 4px 10px rgba(43,127,255,0.3);
+    }
+
+    .modal-field {
+      margin-bottom: 20px;
+    }
+    .modal-field label {
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #4b5563;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .modal-field input, .modal-field textarea {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid #e0e7ef;
+      border-radius: 60px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s;
+      background: #f8fafc;
+    }
+    .modal-field input:focus, .modal-field textarea:focus {
+      border-color: #2b7fff;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(43,127,255,0.1);
+    }
+    .modal-field small {
+      color: #666;
+      font-size: 0.75rem;
+      margin-top: 6px;
+      display: block;
+    }
+
+    .btn-auth {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 60px;
+      padding: 16px 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 8px 18px rgba(102, 126, 234, 0.3);
+      margin-top: 10px;
+    }
+    .btn-auth:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn-pay {
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      color: white;
+      border: none;
+      border-radius: 60px;
+      padding: 16px 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+    }
+    .btn-pay:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(37, 211, 102, 0.4);
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1rem;
+      color: #aaa;
+      margin-top: 15px;
+      width: 100%;
+      text-align: center;
+      cursor: pointer;
+      padding: 10px;
+      transition: color 0.2s;
+    }
+    .close-modal:hover {
+      color: #ff6b6b;
+    }
+
+    /* ===== SOSMED KAMI - DIPERBAIKI ===== */
+    .sosmed-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin: 15px 0;
+    }
+    
+    .sosmed-card {
+      background: #f8f9fa;
+      border-radius: 16px;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid #e0e0e0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    
+    .sosmed-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      background: white;
+    }
+    
+    .sosmed-card.tiktok {
+      border-left: 4px solid #000000;
+    }
+    
+    .sosmed-card.tiktok:hover {
+      border-left-width: 6px;
+    }
+    
+    .sosmed-card.whatsapp {
+      border-left: 4px solid #25D366;
+    }
+    
+    .sosmed-card.whatsapp:hover {
+      border-left-width: 6px;
+    }
+    
+    .sosmed-icon {
+      width: 45px;
+      height: 45px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    
+    .sosmed-card.tiktok .sosmed-icon i {
+      color: #000000;
+    }
+    
+    .sosmed-card.whatsapp .sosmed-icon i {
+      color: #25D366;
+    }
+    
+    .sosmed-info {
+      flex: 1;
+    }
+    
+    .sosmed-info h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: #0b1e33;
+    }
+    
+    .sosmed-info p {
+      font-size: 0.85rem;
+      color: #666;
+    }
+    
+    .sosmed-action {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #2b7fff;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    
+    .sosmed-action span {
+      background: #eef4ff;
+      padding: 4px 8px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+    }
+    
+    .sosmed-action i {
+      font-size: 1.2rem;
+      transition: transform 0.2s ease;
+    }
+    
+    .sosmed-card:hover .sosmed-action i {
+      transform: translateX(5px);
+    }
+
+    /* Receipt */
+    .receipt {
+      background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+      border-radius: 20px;
+      padding: 15px;
+      margin: 15px 0 20px;
+      border: 2px dashed #2b7fff;
+    }
+    .receipt-line {
+      display: flex;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .receipt-label {
+      width: 95px;
+      font-weight: 500;
+      color: #334155;
+    }
+    .receipt-value {
+      font-weight: 600;
+      color: #2b7fff;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    /* Steps */
+    .steps-container {
+      margin: 20px 0;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 60px;
+    }
+    .step-number {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .step-text {
+      font-size: 0.95rem;
+      color: #1e293b;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 0;
+      color: #8b9eb0;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    /* Responsive Fix */
+    @media (max-width: 768px) {
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+      }
+      
+      .product-image-container {
+        height: 160px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app { padding: 0 10px; }
+      .home-profile { flex-direction: column; text-align: center; }
+      .profile-image { width: 80px; height: 80px; }
+      .product-grid { grid-template-columns: 1fr; }
+      #loginIndicator span { display: none; }
+      #loginIndicator { padding: 8px; border-radius: 50%; }
+      
+      .product-image-container {
+        height: 180px;
+      }
+      
+      .sosmed-card {
+        padding: 12px 15px;
+      }
+      
+      .sosmed-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.5rem;
+      }
+      
+      .sosmed-info h3 {
+        font-size: 1rem;
+      }
+      
+      .sosmed-info p {
+        font-size: 0.75rem;
+      }
+      
+      .sosmed-action span {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Blocked Message -->
+  <div id="blockedMessage" class="blocked-message" style="display: none;">
+    <div class="blocked-card">
+      <i class="fas fa-ban"></i>
+      <h2>Akses Diblokir</h2>
+      <p id="blockedMessageText">Anda diblokir oleh Admin</p>
+      <button onclick="location.reload()">Coba Lagi</button>
+    </div>
+  </div>
+
+  <!-- LOADING SCREEN -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-card">
+      <div class="loading-title"><span>VALL</span> STORE</div>
+      <div class="loading-animation">
+        <div class="loading-bar-container">
+          <div class="loading-bar-fill" id="loadingBarFill"></div>
+        </div>
+        <div class="loading-text" id="loadingText">
+          <i class="fas fa-spinner fa-pulse"></i> Sedang Loading
+        </div>
+        <div class="loading-percent" id="loadingPercent">0%</div>
+      </div>
+      <div>
+        <span class="dot-flash"></span>
+        <span class="dot-flash" style="animation-delay: 0.2s;"></span>
+        <span class="dot-flash" style="animation-delay: 0.4s;"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="app" id="mainApp">
+    <!-- Header -->
+    <div class="header-row">
+      <button class="menu-btn" id="menuToggle" aria-label="menu">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="logo">VALL <span>STORE</span></div>
+      <div class="header-right">
+        <div id="loginIndicator">
+          <i class="fas fa-user-circle"></i>
+          <span id="loginIndicatorText">Menu</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Home Profile -->
+    <div class="home-profile" id="homeProfileSection">
+      <img src="https://files.catbox.moe/8neuzn.jpg" alt="Vall Store Profile" class="profile-image" onerror="this.src='https://via.placeholder.com/100x100?text=VALL'">
+      <div class="profile-desc">
+        <h3><i class="fas fa-store"></i> Vall Store</h3>
+        <p><i class="fas fa-gamepad"></i> Vall Store melayani berbagai kebutuhan Roblox seperti Akun, Roblox, Buah, Joki, Dll <i class="fas fa-rocket"></i></p>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-container">
+      <div class="search-wrapper">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Cari produk..." autocomplete="off">
+      </div>
+    </div>
+
+    <!-- Products -->
+    <div class="section-title">
+      <span>📦 Layanan yang kami sediakan</span>
+      <button class="btn-add-product" id="btnAddProduct" style="display: none;">
+        <i class="fas fa-plus"></i> Tambah Produk
+      </button>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+
+    <!-- DEV PANEL ENHANCED -->
+    <div class="dev-panel" id="devPanel" style="display: none;">
+      <h3><i class="fas fa-crown"></i> Dev Panel</h3>
+      
+      <div class="dev-tabs">
+        <button class="dev-tab active" data-tab="users">👥 Manajemen User</button>
+        <button class="dev-tab" data-tab="products">📦 Manajemen Produk</button>
+      </div>
+      
+      <!-- Users Tab -->
+      <div class="dev-content active" id="devUsersTab">
+        <h4 style="margin-bottom: 15px;">Daftar User</h4>
+        <div id="userList"></div>
+      </div>
+      
+      <!-- Products Tab -->
+      <div class="dev-content" id="devProductsTab">
+        <h4 style="margin-bottom: 15px;">Daftar Produk</h4>
+        <div id="productList"></div>
+        <button class="btn-auth" id="btnAddProductFromPanel" style="margin-top: 15px;">
+          <i class="fas fa-plus"></i> Tambah Produk Baru
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>Vall Store</h2>
+      <button class="close-sidebar" id="closeSidebarBtn"><i class="fas fa-times"></i></button>
+    </div>
+    
+    <!-- Profile info di sidebar -->
+    <div class="sidebar-profile" id="sidebarProfile">
+      <div class="profile-icon">
+        <i class="fas fa-user-circle"></i>
+      </div>
+      <div class="profile-name" id="sidebarProfileName">Belum Login</div>
+      <div class="profile-email" id="sidebarProfileEmail">-</div>
+      <div class="profile-divider">------------------</div>
+      <div class="profile-badge" id="sidebarProfileBadge" style="display: none;">Dev Account</div>
+    </div>
+    
+    <ul class="sidebar-menu">
+      <li><a id="menuHome"><i class="fas fa-home"></i> Home</a></li>
+      <li><a id="menuProduk"><i class="fas fa-box"></i> Produk</a></li>
+      <li><a id="menuCaraOrder"><i class="fas fa-shopping-cart"></i> Cara Order</a></li>
+      <li><a id="menuSosmed"><i class="fas fa-share-alt"></i> Sosmed Kami</a></li>
+      <li><a id="menuLogin"><i class="fas fa-sign-in-alt"></i> Login / Register</a></li>
+      <li><a id="menuLogout" style="color: #ff6b6b; display: none;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- Modal Auth - FIXED -->
+  <div class="modal-overlay" id="modalAuthOverlay">
+    <div class="modal-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin">Masuk</button>
+        <button class="auth-tab" id="tabRegister">Daftar</button>
+      </div>
+
+      <div id="loginForm">
+        <h2>🔐 Selamat Datang Kembali</h2>
+        <div class="modal-field">
+          <label>Email atau Username</label>
+          <input type="text" id="loginIdentifier" placeholder="Masukkan email atau username" autocomplete="off">
+        </div>
+        <div class="modal-field">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Masukkan password" autocomplete="off">
+        </div>
+        <button class="btn-auth" id="btnLogin"><i class="fas fa-sign-in-alt"></i> Masuk</button>
+      </div>
+
+      <div id="registerForm" style="display: none;">
+        <h2>📝 Buat Akun Baru</h2>
+        <div class="modal-field">
+          <label>Username</label>
+          <input type="text" id="regUsername" placeholder="Pilih username" autocomplete="off">
+        </div>
+        <div class="modal-field">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="email@domain.com" autocomplete="off">
+        </div>
+        <div class="modal-field">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Minimal 8 karakter" autocomplete="off">
+          <small>Gunakan kombinasi huruf dan angka untuk keamanan</small>
+        </div>
+        <div class="modal-field">
+          <label>Konfirmasi Password</label>
+          <input type="password" id="regConfirmPassword" placeholder="Masukkan ulang password" autocomplete="off">
+        </div>
+        <button class="btn-auth" id="btnRegister"><i class="fas fa-user-plus"></i> Daftar</button>
+      </div>
+      
+      <button class="close-modal" id="tutupAuthModal">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Modal Add/Edit Product -->
+  <div class="modal-overlay" id="modalProductOverlay">
+    <div class="modal-card">
+      <h2 id="productModalTitle">📦 Tambah Produk</h2>
+      <div class="modal-field">
+        <label>Nama Produk</label>
+        <input type="text" id="productName" placeholder="Contoh: Joki Akun">
+      </div>
+      <div class="modal-field">
+        <label>Deskripsi</label>
+        <textarea id="productDesc" rows="2" placeholder="Rank aman & cepat"></textarea>
+      </div>
+      <div class="modal-field">
+        <label>Harga (Rp)</label>
+        <input type="number" id="productPrice" placeholder="1000">
+      </div>
+      <div class="modal-field">
+        <label>URL Gambar (opsional)</label>
+        <input type="url" id="productImage" placeholder="https://example.com/image.jpg" onchange="previewImage(this.value)">
+        <small>Kosongkan jika tidak ingin menampilkan gambar</small>
+        <img class="image-preview" id="imagePreview" src="#" alt="Preview">
+      </div>
+      <div class="modal-field">
+        <label>Nomor WhatsApp Admin (untuk produk ini)</label>
+        <input type="text" id="productWA" placeholder="6281234567890" value="6287847222882">
+        <small>Contoh: 6287847222882 (tanpa + dan spasi) - Nomor tidak akan ditampilkan ke user</small>
+      </div>
+      <button class="btn-auth" id="btnSaveProduct"><i class="fas fa-save"></i> Simpan</button>
+      <button class="close-modal" id="tutupProductModal">Batal</button>
+    </div>
+  </div>
+
+  <!-- Modal Order -->
+  <div class="modal-overlay" id="modalOrderOverlay">
+    <div class="modal-card">
+      <h2>📋 Form pemesanan</h2>
+      <div class="receipt" id="receiptPreview">
+        <div style="font-weight:700; text-align:center;">===== STRUK VALL STORE =====</div>
+        <div class="receipt-line"><span class="receipt-label">No Pesanan:</span><span class="receipt-value" id="rcNo">#12345</span></div>
+        <div class="receipt-line"><span class="receipt-label">Nama:</span><span class="receipt-value" id="rcNama">-</span></div>
+        <div class="receipt-line"><span class="receipt-label">Username:</span><span class="receipt-value" id="rcUsername">-</span></div>
+        <div class="receipt-line"><span class="receipt-label">Produk:</span><span class="receipt-value" id="rcProduk">-</span></div>
+        <div class="receipt-line"><span class="receipt-label">Harga:</span><span class="receipt-value" id="rcHarga">-</span></div>
+        <div class="receipt-divider">============================</div>
+      </div>
+
+      <div class="modal-field">
+        <label>Nama lengkap</label>
+        <input type="text" id="namaInput" placeholder="Masukkan nama lengkap" value="">
+      </div>
+      <div class="modal-field">
+        <label>Username (akun game)</label>
+        <input type="text" id="usernameInput" placeholder="Masukkan username game" value="">
+      </div>
+
+      <button class="btn-pay" id="bayarSekarangBtn"><i class="fab fa-whatsapp"></i> Pesan via WhatsApp</button>
+      <button class="close-modal" id="tutupModalBtn">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Modal Cara Order -->
+  <div class="modal-overlay" id="modalCaraOrderOverlay">
+    <div class="modal-card">
+      <h2>🛒 Cara Membeli</h2>
+      <div class="steps-container">
+        <div class="step-item"><div class="step-number">1</div><div class="step-text">Pilih produk yang kamu inginkan</div></div>
+        <div class="step-item"><div class="step-number">2</div><div class="step-text">Klik Pesan Sekarang</div></div>
+        <div class="step-item"><div class="step-number">3</div><div class="step-text">Isi formulir dengan lengkap</div></div>
+        <div class="step-item"><div class="step-number">4</div><div class="step-text">Klik Bayar Sekarang</div></div>
+        <div class="step-item"><div class="step-number">5</div><div class="step-text">Tunggu respon admin via WhatsApp</div></div>
+      </div>
+      <button class="close-modal" id="tutupCaraOrderBtn">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Modal Sosmed Kami -->
+  <div class="modal-overlay" id="modalSosmedOverlay">
+    <div class="modal-card">
+      <h2><i class="fas fa-share-alt"></i> Sosmed Kami</h2>
+      
+      <div class="sosmed-container">
+        <!-- TikTok Card -->
+        <div class="sosmed-card tiktok" id="tiktokCard">
+          <div class="sosmed-icon">
+            <i class="fab fa-tiktok"></i>
+          </div>
+          <div class="sosmed-info">
+            <h3>TikTok</h3>
+            <p>@vall9132</p>
+          </div>
+          <div class="sosmed-action">
+            <span>Kunjungi</span>
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </div>
+        
+        <!-- WhatsApp Group Card -->
+        <div class="sosmed-card whatsapp" id="waGroupCard">
+          <div class="sosmed-icon">
+            <i class="fab fa-whatsapp"></i>
+          </div>
+          <div class="sosmed-info">
+            <h3>Grup WhatsApp</h3>
+            <p>BLOX FRUIT BY VALL 🔼</p>
+          </div>
+          <div class="sosmed-action">
+            <span>Gabung</span>
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </div>
+      </div>
+      
+      <button class="close-modal" id="tutupSosmedModal">Tutup</button>
+    </div>
+  </div>
+
+  <footer>© 2025 Vall Store — game joki termurah</footer>
+
+  <script>
+    (function() {
+      // ========== LOADING ==========
+      const loadingScreen = document.getElementById('loadingScreen');
+      const loadingBarFill = document.getElementById('loadingBarFill');
+      const loadingText = document.getElementById('loadingText');
+      const loadingPercent = document.getElementById('loadingPercent');
+      
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += 2;
+        loadingBarFill.style.width = progress + '%';
+        loadingPercent.innerText = progress + '%';
+        
+        if (progress >= 50 && progress < 100) {
+          loadingText.innerHTML = '<i class="fas fa-hourglass-half"></i> Loading Hampir Selesai';
+        } else if (progress >= 100) {
+          loadingText.innerHTML = '<i class="fas fa-check-circle"></i> Loading Selesai!';
+          loadingPercent.innerText = '100%';
+          clearInterval(interval);
+          setTimeout(() => {
+            loadingScreen.classList.add('hidden');
+          }, 500);
+        }
+      }, 15);
+
+      // ========== SIMPLE HASH FUNCTION ==========
+      function simpleHash(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+          const char = str.charCodeAt(i);
+          hash = ((hash << 5) - hash) + char;
+          hash = hash & hash;
+        }
+        return 'hash_' + hash + '_' + btoa(str.substring(0, 2));
+      }
+
+      // ========== DATA ==========
+      const DEV_EMAIL = "vallstoreROBLOXSTORE3201@gmail.com";
+      const DEV_PASSWORD = "DEVNYAGANTENGLOH";
+      const DEFAULT_WA = "6287847222882";
+      
+      // Link Sosmed
+      const TIKTOK_URL = "https://www.tiktok.com/@vall9132";
+      const WA_GROUP_URL = "https://chat.whatsapp.com/Hb590rFmSmY0oBHq8wN16w?mode=gi_t";
+      
+      let users = [];
+      try {
+        const savedUsers = localStorage.getItem('vallstore_users');
+        if (savedUsers) {
+          users = JSON.parse(savedUsers);
+          users = users.map(u => ({
+            ...u,
+            isBlocked: u.isBlocked || false,
+            isDeleted: u.isDeleted || false
+          }));
+        } else {
+          users = [];
+        }
+      } catch (e) {
+        console.error('Error loading users:', e);
+        users = [];
+      }
+
+      // PRODUCTS WITH WA NUMBER
+      let products = [];
+      try {
+        const savedProducts = localStorage.getItem('vallstore_products');
+        if (savedProducts) {
+          products = JSON.parse(savedProducts);
+        } else {
+          products = [
+            { 
+              id: Date.now() - 1000, 
+              name: 'Joki Akun', 
+              desc: 'Rank aman & cepat • Garansi 100%', 
+              price: 1000,
+              image: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400',
+              waNumber: '6287847222882'
+            },
+            { 
+              id: Date.now() - 2000, 
+              name: 'Joki Item', 
+              desc: 'Item langka & event • Proses cepat', 
+              price: 1000,
+              image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400',
+              waNumber: '6287847222882'
+            },
+            { 
+              id: Date.now() - 3000, 
+              name: 'Joki Belly', 
+              desc: 'Farm uang game • Aman & terpercaya', 
+              price: 1000,
+              image: '',
+              waNumber: '6287847222882'
+            }
+          ];
+          localStorage.setItem('vallstore_products', JSON.stringify(products));
+        }
+      } catch (e) {
+        console.error('Error loading products:', e);
+        products = [];
+      }
+
+      // Buat akun Dev
+      const createDevAccount = async () => {
+        try {
+          const devExists = users.find(u => u.email === DEV_EMAIL);
+          if (!devExists) {
+            const hashedPassword = simpleHash(DEV_PASSWORD);
+            const devUser = {
+              id: Date.now(),
+              username: 'VallStoreDev',
+              email: DEV_EMAIL,
+              passwordHash: hashedPassword,
+              createdAt: new Date().toISOString(),
+              isDev: true,
+              isBlocked: false,
+              isDeleted: false
+            };
+            users.push(devUser);
+            localStorage.setItem('vallstore_users', JSON.stringify(users));
+            console.log('Dev account created');
+          }
+        } catch (error) {
+          console.error('Error creating dev account:', error);
+        }
+      };
+      
+      createDevAccount();
+
+      let currentUser = null;
+      try {
+        const savedUser = localStorage.getItem('currentUser');
+        if (savedUser) {
+          currentUser = JSON.parse(savedUser);
+          
+          const userData = users.find(u => u.email === currentUser.email);
+          if (userData) {
+            if (userData.isDeleted) {
+              showBlockedMessage('Akun sudah dihapus oleh Admin');
+              currentUser = null;
+              localStorage.removeItem('currentUser');
+            } else if (userData.isBlocked) {
+              showBlockedMessage('Anda diblokir oleh Admin');
+              currentUser = null;
+              localStorage.removeItem('currentUser');
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Error loading current user:', e);
+        currentUser = null;
+      }
+
+      function showBlockedMessage(message) {
+        document.getElementById('mainApp').style.display = 'none';
+        document.getElementById('blockedMessage').style.display = 'flex';
+        document.getElementById('blockedMessageText').innerText = message;
+      }
+
+      // ========== RENDER FUNCTIONS ==========
+      function renderProducts(filterText = '') {
+        const term = filterText.trim().toLowerCase();
+        let html = '';
+        products.forEach(p => {
+          if (term === '' || p.name.toLowerCase().includes(term) || p.desc.toLowerCase().includes(term)) {
+            const hasImage = p.image && p.image.trim() !== '' && !p.image.includes('placeholder');
+            
+            html += `
+              <div class="product-card ${currentUser?.isDev ? 'dev-mode' : ''}" data-product-id="${p.id}">
+                ${hasImage ? `
+                  <div class="product-image-container">
+                    <img src="${p.image}" class="product-image" alt="${p.name}" loading="lazy" onerror="this.parentElement.classList.add('hidden')">
+                  </div>
+                ` : ''}
+                <div class="product-content">
+                  <div class="product-name">${p.name}</div>
+                  <div class="product-desc">${p.desc}</div>
+                  <div class="product-price">${p.price.toLocaleString('id-ID')}</div>
+                </div>
+                <button class="btn-order" ${!currentUser ? 'disabled' : ''}>
+                  <i class="fab fa-whatsapp"></i> Pesan Sekarang
+                </button>
+                ${currentUser?.isDev ? `
+                  <div class="product-actions">
+                    <button class="btn-edit-product" onclick="editProduct('${p.id}')">
+                      <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="btn-delete-product" onclick="deleteProduct('${p.id}')">
+                      <i class="fas fa-trash"></i> Hapus
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }
+        });
+        document.getElementById('productGrid').innerHTML = html || '<p style="padding: 20px; text-align: center;">😢 produk tidak ditemukan</p>';
+      }
+
+      function renderUserList() {
+        const userList = document.getElementById('userList');
+        if (!users || users.length === 0) {
+          userList.innerHTML = '<p style="text-align: center; padding: 20px;">Belum ada user terdaftar</p>';
+          return;
+        }
+        
+        userList.innerHTML = users
+          .filter(u => !u.isDeleted)
+          .map(u => `
+            <div class="user-item">
+              <div class="user-info">
+                <strong>${u.username} ${u.isDev ? '<span class="dev-badge">DEV</span>' : ''}</strong>
+                ${u.isBlocked ? '<span class="blocked-badge">Diblokir</span>' : ''}
+                <small>${u.email}</small>
+              </div>
+              <div class="user-actions">
+                ${u.isDev ? '' : `
+                  ${u.isBlocked ? 
+                    `<button class="btn-unblock" onclick="toggleBlockUser('${u.email}', false)"><i class="fas fa-check"></i> Buka Blokir</button>` :
+                    `<button class="btn-block" onclick="toggleBlockUser('${u.email}', true)"><i class="fas fa-ban"></i> Blokir</button>`
+                  }
+                  <button class="btn-delete-user" onclick="deleteUser('${u.email}')">
+                    <i class="fas fa-trash"></i> Hapus
+                  </button>
+                `}
+              </div>
+            </div>
+          `).join('');
+      }
+
+      function renderProductList() {
+        const productList = document.getElementById('productList');
+        if (!products || products.length === 0) {
+          productList.innerHTML = '<p style="text-align: center; padding: 20px;">Belum ada produk</p>';
+          return;
+        }
+        
+        productList.innerHTML = products.map(p => `
+          <div class="user-item">
+            <div class="user-info">
+              <strong>${p.name}</strong>
+              <small>Rp ${p.price.toLocaleString('id-ID')} - ${p.desc}</small>
+              <small><i class="fas fa-phone" style="color:#25D366"></i> WA: ${p.waNumber || DEFAULT_WA} (tersembunyi)</small>
+              ${p.image ? '<small><i class="fas fa-image" style="color:#2b7fff"></i> Ada gambar</small>' : '<small><i class="fas fa-ban" style="color:#999"></i> Tanpa gambar</small>'}
+            </div>
+            <div class="user-actions">
+              <button class="btn-edit-product" onclick="editProduct('${p.id}')">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+              <button class="btn-delete-product" onclick="deleteProduct('${p.id}')">
+                <i class="fas fa-trash"></i> Hapus
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // ========== DEV FUNCTIONS ==========
+      window.toggleBlockUser = function(email, block) {
+        const userIndex = users.findIndex(u => u.email === email);
+        if (userIndex !== -1) {
+          users[userIndex].isBlocked = block;
+          localStorage.setItem('vallstore_users', JSON.stringify(users));
+          
+          if (currentUser && currentUser.email === email && block) {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showBlockedMessage('Anda diblokir oleh Admin');
+            updateUI();
+          }
+          
+          renderUserList();
+        }
+      };
+
+      window.deleteUser = function(email) {
+        if (!confirm('Yakin ingin menghapus user ini?')) return;
+        
+        const userIndex = users.findIndex(u => u.email === email);
+        if (userIndex !== -1) {
+          users[userIndex].isDeleted = true;
+          localStorage.setItem('vallstore_users', JSON.stringify(users));
+          
+          if (currentUser && currentUser.email === email) {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showBlockedMessage('Akun sudah dihapus oleh Admin');
+            updateUI();
+          }
+          
+          renderUserList();
+        }
+      };
+
+      window.editProduct = function(productId) {
+        const product = products.find(p => p.id == productId);
+        if (product) {
+          document.getElementById('productModalTitle').innerText = '✏️ Edit Produk';
+          document.getElementById('productName').value = product.name;
+          document.getElementById('productDesc').value = product.desc;
+          document.getElementById('productPrice').value = product.price;
+          document.getElementById('productImage').value = product.image || '';
+          document.getElementById('productWA').value = product.waNumber || DEFAULT_WA;
+          document.getElementById('btnSaveProduct').dataset.productId = productId;
+          document.getElementById('modalProductOverlay').classList.add('show');
+          
+          if (product.image) {
+            const preview = document.getElementById('imagePreview');
+            preview.src = product.image;
+            preview.classList.add('show');
+          } else {
+            document.getElementById('imagePreview').classList.remove('show');
+          }
+        }
+      };
+
+      window.deleteProduct = function(productId) {
+        if (!confirm('Yakin ingin menghapus produk ini?')) return;
+        
+        products = products.filter(p => p.id != productId);
+        localStorage.setItem('vallstore_products', JSON.stringify(products));
+        renderProducts(document.getElementById('searchInput').value);
+        renderProductList();
+      };
+
+      window.previewImage = function(url) {
+        const preview = document.getElementById('imagePreview');
+        if (url && url.trim() !== '') {
+          preview.src = url;
+          preview.classList.add('show');
+        } else {
+          preview.classList.remove('show');
+        }
+      };
+
+      function updateSidebarProfile() {
+        const profileName = document.getElementById('sidebarProfileName');
+        const profileEmail = document.getElementById('sidebarProfileEmail');
+        const profileBadge = document.getElementById('sidebarProfileBadge');
+        const loginMenuItem = document.getElementById('menuLogin');
+        const logoutMenuItem = document.getElementById('menuLogout');
+        const addProductBtn = document.getElementById('btnAddProduct');
+        
+        if (currentUser) {
+          profileName.innerText = currentUser.username;
+          profileEmail.innerText = currentUser.email;
+          
+          if (currentUser.isDev) {
+            profileBadge.style.display = 'inline-block';
+            profileBadge.innerText = 'Dev Account';
+            addProductBtn.style.display = 'flex';
+          } else {
+            profileBadge.style.display = 'none';
+            addProductBtn.style.display = 'none';
+          }
+          
+          loginMenuItem.style.display = 'none';
+          logoutMenuItem.style.display = 'block';
+        } else {
+          profileName.innerText = 'Belum Login';
+          profileEmail.innerText = '-';
+          profileBadge.style.display = 'none';
+          addProductBtn.style.display = 'none';
+          
+          loginMenuItem.style.display = 'block';
+          logoutMenuItem.style.display = 'none';
+        }
+      }
+
+      function updateDevPanel() {
+        if (currentUser && currentUser.isDev) {
+          document.getElementById('devPanel').style.display = 'block';
+          renderUserList();
+          renderProductList();
+        } else {
+          document.getElementById('devPanel').style.display = 'none';
+        }
+      }
+
+      function updateUI() {
+        renderProducts(document.getElementById('searchInput').value);
+        updateSidebarProfile();
+        updateDevPanel();
+      }
+
+      // ========== AUTH ==========
+      // Tab switching
+      document.getElementById('tabLogin').addEventListener('click', function() {
+        document.getElementById('tabLogin').classList.add('active');
+        document.getElementById('tabRegister').classList.remove('active');
+        document.getElementById('loginForm').style.display = 'block';
+        document.getElementById('registerForm').style.display = 'none';
+      });
+
+      document.getElementById('tabRegister').addEventListener('click', function() {
+        document.getElementById('tabRegister').classList.add('active');
+        document.getElementById('tabLogin').classList.remove('active');
+        document.getElementById('registerForm').style.display = 'block';
+        document.getElementById('loginForm').style.display = 'none';
+      });
+
+      // Register
+      document.getElementById('btnRegister').addEventListener('click', function() {
+        const username = document.getElementById('regUsername').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const confirmPass = document.getElementById('regConfirmPassword').value;
+
+        if (!username || !email || !password) {
+          alert('❌ Semua field harus diisi!');
+          return;
+        }
+
+        if (password.length < 8) {
+          alert('❌ Password minimal 8 karakter!');
+          return;
+        }
+
+        if (password !== confirmPass) {
+          alert('❌ Password tidak cocok!');
+          return;
+        }
+
+        if (users.find(u => u.username === username && !u.isDeleted)) {
+          alert('❌ Username sudah digunakan!');
+          return;
+        }
+
+        if (users.find(u => u.email === email && !u.isDeleted)) {
+          alert('❌ Email sudah terdaftar!');
+          return;
+        }
+
+        try {
+          const hashedPassword = simpleHash(password);
+          
+          const newUser = {
+            id: Date.now(),
+            username: username,
+            email: email,
+            passwordHash: hashedPassword,
+            createdAt: new Date().toISOString(),
+            isDev: email === DEV_EMAIL,
+            isBlocked: false,
+            isDeleted: false
+          };
+
+          users.push(newUser);
+          localStorage.setItem('vallstore_users', JSON.stringify(users));
+          
+          alert('✅ Registrasi berhasil! Silakan login.');
+          
+          document.getElementById('regUsername').value = '';
+          document.getElementById('regEmail').value = '';
+          document.getElementById('regPassword').value = '';
+          document.getElementById('regConfirmPassword').value = '';
+          
+          document.getElementById('tabLogin').click();
+        } catch (error) {
+          console.error('Registration error:', error);
+          alert('❌ Gagal registrasi. Coba lagi.');
+        }
+      });
+
+      // Login
+      document.getElementById('btnLogin').addEventListener('click', function() {
+        const identifier = document.getElementById('loginIdentifier').value.trim();
+        const password = document.getElementById('loginPassword').value;
+
+        if (!identifier || !password) {
+          alert('❌ Isi email/username dan password!');
+          return;
+        }
+
+        const user = users.find(u => (u.username === identifier || u.email === identifier) && !u.isDeleted);
+        
+        if (!user) {
+          alert('❌ User tidak ditemukan!');
+          return;
+        }
+        
+        if (user.isBlocked) {
+          showBlockedMessage('Anda diblokir oleh Admin');
+          return;
+        }
+
+        try {
+          const hashedInput = simpleHash(password);
+          
+          if (hashedInput === user.passwordHash) {
+            currentUser = {
+              username: user.username,
+              email: user.email,
+              isDev: user.isDev || false
+            };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            document.getElementById('modalAuthOverlay').classList.remove('show');
+            document.getElementById('loginIdentifier').value = '';
+            document.getElementById('loginPassword').value = '';
+            
+            updateUI();
+            alert(`✅ Selamat datang ${user.username}!`);
+          } else {
+            alert('❌ Password salah!');
+          }
+        } catch (error) {
+          console.error('Login error:', error);
+          alert('❌ Gagal login. Coba lagi.');
+        }
+      });
+
+      // Logout dari sidebar
+      document.getElementById('menuLogout').addEventListener('click', function(e) {
+        e.preventDefault();
+        currentUser = null;
+        localStorage.removeItem('currentUser');
+        updateUI();
+        closeSidebar();
+        alert('✅ Logout berhasil!');
+      });
+
+      // ========== MODAL CONTROLS ==========
+      const modalAuth = document.getElementById('modalAuthOverlay');
+      
+      // Buka modal dari menu sidebar
+      document.getElementById('menuLogin').addEventListener('click', function(e) {
+        e.preventDefault();
+        closeSidebar();
+        modalAuth.classList.add('show');
+      });
+
+      // Buka modal dari indicator
+      document.getElementById('loginIndicator').addEventListener('click', function() {
+        if (!currentUser) {
+          modalAuth.classList.add('show');
+        } else {
+          openSidebar();
+        }
+      });
+
+      // Tutup modal dengan tombol
+      document.getElementById('tutupAuthModal').addEventListener('click', function() {
+        modalAuth.classList.remove('show');
+      });
+
+      // Tutup modal dengan klik overlay
+      modalAuth.addEventListener('click', function(e) {
+        if (e.target === modalAuth) {
+          modalAuth.classList.remove('show');
+        }
+      });
+
+      // ========== SOSMED ==========
+      const modalSosmed = document.getElementById('modalSosmedOverlay');
+      
+      document.getElementById('menuSosmed').addEventListener('click', function(e) {
+        e.preventDefault();
+        closeSidebar();
+        modalSosmed.classList.add('show');
+      });
+
+      document.getElementById('tutupSosmedModal').addEventListener('click', function() {
+        modalSosmed.classList.remove('show');
+      });
+
+      document.getElementById('tiktokCard').addEventListener('click', function() {
+        window.open(TIKTOK_URL, '_blank');
+      });
+
+      document.getElementById('waGroupCard').addEventListener('click', function() {
+        window.open(WA_GROUP_URL, '_blank');
+      });
+
+      modalSosmed.addEventListener('click', function(e) {
+        if (e.target === modalSosmed) {
+          modalSosmed.classList.remove('show');
+        }
+      });
+
+      // ========== PRODUCT MANAGEMENT ==========
+      document.getElementById('btnAddProduct').addEventListener('click', function() {
+        document.getElementById('productModalTitle').innerText = '📦 Tambah Produk';
+        document.getElementById('productName').value = '';
+        document.getElementById('productDesc').value = '';
+        document.getElementById('productPrice').value = '';
+        document.getElementById('productImage').value = '';
+        document.getElementById('productWA').value = DEFAULT_WA;
+        document.getElementById('imagePreview').classList.remove('show');
+        delete document.getElementById('btnSaveProduct').dataset.productId;
+        document.getElementById('modalProductOverlay').classList.add('show');
+      });
+
+      document.getElementById('btnAddProductFromPanel').addEventListener('click', function() {
+        document.getElementById('btnAddProduct').click();
+      });
+
+      document.getElementById('btnSaveProduct').addEventListener('click', function() {
+        const name = document.getElementById('productName').value.trim();
+        const desc = document.getElementById('productDesc').value.trim();
+        const price = parseInt(document.getElementById('productPrice').value);
+        const image = document.getElementById('productImage').value.trim();
+        const waNumber = document.getElementById('productWA').value.trim() || DEFAULT_WA;
+        const productId = document.getElementById('btnSaveProduct').dataset.productId;
+
+        if (!name || !desc || !price) {
+          alert('❌ Nama, deskripsi dan harga harus diisi!');
+          return;
+        }
+
+        if (productId) {
+          const index = products.findIndex(p => p.id == productId);
+          if (index !== -1) {
+            products[index] = { ...products[index], name, desc, price, image, waNumber };
+          }
+        } else {
+          products.push({
+            id: Date.now(),
+            name,
+            desc,
+            price,
+            image: image || '',
+            waNumber: waNumber
+          });
+        }
+
+        localStorage.setItem('vallstore_products', JSON.stringify(products));
+        document.getElementById('modalProductOverlay').classList.remove('show');
+        renderProducts(document.getElementById('searchInput').value);
+        renderProductList();
+      });
+
+      document.getElementById('tutupProductModal').addEventListener('click', function() {
+        document.getElementById('modalProductOverlay').classList.remove('show');
+      });
+
+      // ========== DEV TABS ==========
+      document.querySelectorAll('.dev-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+          document.querySelectorAll('.dev-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.dev-content').forEach(c => c.classList.remove('active'));
+          
+          tab.classList.add('active');
+          document.getElementById(`dev${tab.dataset.tab.charAt(0).toUpperCase() + tab.dataset.tab.slice(1)}Tab`).classList.add('active');
+        });
+      });
+
+      // ========== SIDEBAR ==========
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      const menuToggle = document.getElementById('menuToggle');
+      const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+
+      function openSidebar() {
+        sidebar.classList.add('open');
+        overlay.classList.add('active');
+      }
+
+      function closeSidebar() {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('active');
+      }
+
+      menuToggle.addEventListener('click', openSidebar);
+      closeSidebarBtn.addEventListener('click', closeSidebar);
+      overlay.addEventListener('click', closeSidebar);
+
+      // Menu items
+      document.getElementById('menuHome').addEventListener('click', function(e) {
+        e.preventDefault();
+        closeSidebar();
+        document.getElementById('homeProfileSection').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('menuProduk').addEventListener('click', function(e) {
+        e.preventDefault();
+        closeSidebar();
+        document.querySelector('.section-title').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.getElementById('menuCaraOrder').addEventListener('click', function(e) {
+        e.preventDefault();
+        closeSidebar();
+        document.getElementById('modalCaraOrderOverlay').classList.add('show');
+      });
+
+      // ========== ORDER ==========
+      const modalOrder = document.getElementById('modalOrderOverlay');
+      let selectedProduct = { name: '', price: 0, waNumber: DEFAULT_WA };
+
+      document.getElementById('productGrid').addEventListener('click', function(e) {
+        const btn = e.target.closest('.btn-order');
+        if (!btn || btn.disabled || !currentUser) return;
+        
+        const card = btn.closest('.product-card');
+        if (card) {
+          const productId = card.dataset.productId;
+          const product = products.find(p => p.id == productId);
+          if (product) {
+            selectedProduct = product;
+            
+            document.getElementById('rcNo').innerText = '#' + Math.floor(10000 + Math.random() * 90000);
+            document.getElementById('rcProduk').innerText = product.name;
+            document.getElementById('rcHarga').innerText = `Rp ${product.price.toLocaleString('id-ID')}`;
+            
+            document.getElementById('namaInput').value = '';
+            document.getElementById('usernameInput').value = '';
+            
+            document.getElementById('rcNama').innerText = '-';
+            document.getElementById('rcUsername').innerText = '-';
+            
+            modalOrder.classList.add('show');
+            closeSidebar();
+          }
+        }
+      });
+
+      document.getElementById('namaInput').addEventListener('input', function() {
+        document.getElementById('rcNama').innerText = this.value.trim() || '-';
+      });
+      
+      document.getElementById('usernameInput').addEventListener('input', function() {
+        document.getElementById('rcUsername').innerText = this.value.trim() || '-';
+      });
+
+      document.getElementById('bayarSekarangBtn').addEventListener('click', function() {
+        const noPesanan = document.getElementById('rcNo').innerText;
+        const nama = document.getElementById('namaInput').value.trim() || '-';
+        const username = document.getElementById('usernameInput').value.trim() || '-';
+        const produk = selectedProduct.name || '-';
+        const harga = document.getElementById('rcHarga').innerText;
+        const waNumber = selectedProduct.waNumber || DEFAULT_WA;
+
+        const waMessage = `Halo Vall Store 👋\nSaya ingin memesan:\n\nNo Pesanan: ${noPesanan}\nNama: ${nama}\nUsername Game: ${username}\nProduk: ${produk}\nHarga: ${harga}\n\nMohon konfirmasi ya, Min.`;
+
+        window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(waMessage)}`, '_blank');
+      });
+
+      document.getElementById('tutupModalBtn').addEventListener('click', function() {
+        modalOrder.classList.remove('show');
+      });
+
+      // ========== CARA ORDER MODAL ==========
+      const modalCaraOrder = document.getElementById('modalCaraOrderOverlay');
+      
+      document.getElementById('tutupCaraOrderBtn').addEventListener('click', function() {
+        modalCaraOrder.classList.remove('show');
+      });
+
+      modalCaraOrder.addEventListener('click', function(e) {
+        if (e.target === modalCaraOrder) {
+          modalCaraOrder.classList.remove('show');
+        }
+      });
+
+      // ========== CLOSE OTHER MODALS ==========
+      [modalOrder, document.getElementById('modalProductOverlay')].forEach(modal => {
+        if (modal) {
+          modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+              modal.classList.remove('show');
+            }
+          });
+        }
+      });
+
+      // ========== SEARCH ==========
+      document.getElementById('searchInput').addEventListener('input', function(e) {
+        renderProducts(e.target.value);
+      });
+
+      // ========== INIT ==========
+      renderProducts('');
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
